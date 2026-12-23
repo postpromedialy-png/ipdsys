@@ -137,7 +137,7 @@ function home(){
 <button class="g" id="gal"><svg class="ic" viewBox="0 0 48 48" style="background:#d0668a"><path d="M9 9H22V22H9ZM26 9H39V22H26ZM9 26H22V39H9ZM26 26H39V39H26Z" fill="#fff"/></svg>Galeria</button>
 <button class="g" id="web"><svg class="ic" viewBox="0 0 48 48" style="background:#3b7de0" fill="none" stroke="#fff" stroke-width="3"><circle cx="24" cy="24" r="15"/><ellipse cx="24" cy="24" rx="7" ry="15"/><path d="M9 24H39"/></svg>Przeglądarka</button></div>
 <div id="right">${d.names.map(n=>`<button class="g">${esc(n)}</button>`).join('')}</div>`;
- [...$('right').children].forEach((b,i)=>b.onclick=()=>{day=iso(new Date);tasks(i)});
+ [...$('right').children].forEach((b,i)=>b.onclick=()=>{day=iso(new Date);log_(i,'otwarto listę');tasks(i)});
  $('set').onclick=lock;$('web').onclick=browser;$('up').onclick=upload;$('gal').onclick=()=>gallery(true);tick();
 }
 function tick(){const c=$('clock');if(!c)return;const n=new Date;c.innerHTML=`<b>${n.toLocaleTimeString('pl',{hour:'2-digit',minute:'2-digit'})}</b>${n.toLocaleDateString('pl',{weekday:'short',day:'numeric',month:'short'})}`}
@@ -155,14 +155,15 @@ function upload(){
  $('x').onclick=home;
  $('f').onchange=async e=>{const list=[...e.target.files],b=await db;files.push(...list);let kept=!!b;
   if(b)try{const t=b.transaction('f','readwrite');list.forEach(f=>t.objectStore('f').add(f));t.onabort=()=>{if($('e'))$('e').textContent='Brak miejsca: pliki znikną po odświeżeniu.'}}catch(x){kept=false}
-  if($('e'))$('e').textContent=`Dodano do galerii: ${list.length}`+(kept?'':' (znikną po odświeżeniu)')};
+  if($('e'))$('e').textContent=`Dodano do galerii: ${list.length}`+(kept?'':' (znikną po odświeżeniu)');
+  list.filter(f=>/\.docx$/i.test(f.name)).forEach(f=>{const x=document.createElement('button');x.className='btn sec';x.textContent='Dodaj do listy: '+f.name;x.onclick=()=>docmenu(f);$('e').after(x)})};
 }
 function gallery(photos){
  const list=files.filter(f=>f.type.startsWith('image/')===photos);
  win(`<h2>Galeria</h2><div class="row" style="justify-content:flex-start"><button class="btn ${photos?'':'sec'}" id="p">Zdjęcia</button><button class="btn ${photos?'sec':''}" id="q">Pliki</button></div>${!list.length?'<p>Pusto. Dodaj coś przez „Prześlij”.</p>':photos?`<div class="grid">${list.map(f=>`<img src="${URL.createObjectURL(f)}" alt="${esc(f.name)}">`).join('')}</div>`:`<ul>${list.map(f=>`<li>${esc(f.name)} (${Math.ceil(f.size/1024)} KB)</li>`).join('')}</ul>`}<div class="row"><button class="btn sec" id="x">Zamknij</button></div>`);
  S.querySelectorAll('.grid img').forEach((m,i)=>{m.style.cursor='pointer';m.tabIndex=0;m.onclick=()=>photo(list[i]);m.onkeydown=e=>{if(e.key==='Enter')photo(list[i])}});
  if(photos&&d.photo){$('x').insertAdjacentHTML('beforebegin','<button class="btn sec" id="def">Przywróć domyślną tapetę</button>');$('def').onclick=()=>{delete d.photo;save();home()}}
- if(!photos)S.querySelectorAll('li').forEach((m,n)=>{if(!/\.docx$/i.test(list[n].name))return;m.innerHTML=`<button class="btn sec">${esc(list[n].name)} – wybierz zadania</button>`;m.firstChild.onclick=()=>word(list[n])});
+ if(!photos)S.querySelectorAll('li').forEach((m,n)=>{if(!/\.docx$/i.test(list[n].name))return;m.innerHTML=`<button class="btn sec">${esc(list[n].name)} – otwórz lub dodaj</button>`;m.firstChild.onclick=()=>docmenu(list[n])});
  $('p').onclick=()=>gallery(true);$('q').onclick=()=>gallery(false);$('x').onclick=home;
 }
 function photo(f){
@@ -197,6 +198,25 @@ async function docx(file){
  }
  throw 0;
 }
+const fid=f=>[f.name,f.size,f.lastModified].join('|');
+async function view(file,back){
+ let lines;try{lines=await docx(file)}catch(e){lines=['Nie udało się pokazać treści.']}
+ win(`<h2>${esc(file.name)}</h2><div>${lines.map(l=>`<p>${esc(l)}</p>`).join('')||'<p>Dokument nie ma tekstu.</p>'}</div><div class="row"><button class="btn sec" id="x">Wróć</button><button class="btn" id="ext">Otwórz w Word</button></div>`);
+ $('x').onclick=back;
+ $('ext').onclick=()=>{if(navigator.canShare&&navigator.canShare({files:[file]}))navigator.share({files:[file]}).catch(()=>{});else{const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download=file.name;a.click()}};
+}
+function docmenu(file,who=0,when=iso(new Date)){
+ const L=list_(who),today=L.filter(z=>z.day===when);
+ win(`<h2>${esc(file.name)}</h2><button class="btn sec" id="see">Otwórz dokument</button><div class="row">${d.names.map((m,n)=>`<button class="btn ${n===who?'':'sec'}" data-w="${n}">${esc(m)}</button>`).join('')}</div><input type="date" id="dt" aria-label="Dzień" value="${when}"><p>Dodaj do punktu:</p>${today.map((z,n)=>`<button class="btn sec" data-t="${n}">${esc(z.t)}</button>`).join('')||'<p>Brak punktów na ten dzień.</p>'}<input type="text" inputmode="none" id="nt" maxlength="80" aria-label="Nazwa nowego punktu" value="${esc(file.name.replace(/\.docx$/i,''))}"><button class="btn" id="new">Utwórz nowy punkt</button><div class="row"><button class="btn sec" id="ln">Zadania z linijek</button><button class="btn sec" id="x">Anuluj</button></div>`);
+ const done=what=>{log_(who,'dodano dokument: '+what);day=when;tasks(who)};
+ $('see').onclick=()=>view(file,()=>docmenu(file,who,when));
+ S.querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>docmenu(file,+b.dataset.w,when));
+ $('dt').onchange=e=>{if(e.target.value)docmenu(file,who,e.target.value)};
+ S.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{const z=today[b.dataset.t];z.file=fid(file);done(z.t)});
+ $('new').onclick=()=>{const t=$('nt').value.trim()||file.name;L.unshift({t,done:false,day:when,file:fid(file)});done(t)};
+ $('ln').onclick=()=>word(file,who,when,()=>docmenu(file,who,when));
+ $('x').onclick=()=>gallery(false);
+}
 async function word(file,who=0,when=iso(new Date),back=()=>gallery(false)){
  let lines;try{lines=await docx(file);if(!lines.length)throw 0}catch(e){win(`<h2>Nie udało się odczytać pliku (tylko .docx)</h2><div class="row"><button class="btn" id="x">Wróć</button></div>`);$('x').onclick=back;return}
  let a=null,b=null;
@@ -209,19 +229,20 @@ async function word(file,who=0,when=iso(new Date),back=()=>gallery(false)){
   $('all').onclick=()=>{a=0;b=lines.length-1;draw()};
   $('dt').onchange=e=>{if(e.target.value)when=e.target.value};
   $('x').onclick=back;
-  $('ok').onclick=()=>{if(b===null){$('e').textContent='Dotknij pierwszej i ostatniej linijki.';return}list_(who).push(...lines.slice(lo,hi+1).map(t=>({t,done:false,day:when})));save();day=when;tasks(who)};
+  $('ok').onclick=()=>{if(b===null){$('e').textContent='Dotknij pierwszej i ostatniej linijki.';return}list_(who).push(...lines.slice(lo,hi+1).map(t=>({t,done:false,day:when})));log_(who,'dodano z Worda: '+(hi-lo+1));day=when;tasks(who)};
  };
  draw();
 }
 const ico=(p,c='#2f86e8')=>`<svg class="si" viewBox="0 0 24 24" style="background:${c}" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round">${p}</svg>`;
-const I={up:ico('<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>','#2f9e7a'),wifi:ico('<path d="M4 9q8-7 16 0M7 13q5-4 10 0M12 18h.01"/>'),bt:ico('<path d="M7 8l10 8-5 4V4l5 4-10 8"/>'),key:ico('<path d="M7 11h10v8H7zM9 11V8a3 3 0 016 0v3"/>','#8d8f99'),sun:ico('<circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M6 6l1 1M17 17l1 1M6 18l1-1M17 7l1-1"/>')};
+const I={act:ico('<path d="M3 12h4l3-7 4 14 3-7h4"/>','#d0668a'),up:ico('<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>','#2f9e7a'),wifi:ico('<path d="M4 9q8-7 16 0M7 13q5-4 10 0M12 18h.01"/>'),bt:ico('<path d="M7 8l10 8-5 4V4l5 4-10 8"/>'),key:ico('<path d="M7 11h10v8H7zM9 11V8a3 3 0 016 0v3"/>','#8d8f99'),sun:ico('<circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M6 6l1 1M17 17l1 1M6 18l1-1M17 7l1-1"/>')};
 function look(){S.style.filter=`brightness(${(d&&d.bright||100)/100})`;S.classList.toggle('light',!!(d&&d.light))}
 const sw=(k,label)=>`<input type="checkbox" role="switch" class="sw" data-s="${k}" aria-label="${label}" ${d[k]!==false?'checked':''}>`;
 function settings(){
  const card=(id,icon,title,sub,right,body)=>`<section class="card" id="c-${id}">${I[icon]}<div class="body"><div class="head"><div><b>${title}</b><small>${sub}</small></div>${right}</div>${body}</div></section>`;
- S.innerHTML=bg(d.wall)+`<div class="set"><nav><h2><button id="x" aria-label="Wróć">‹</button> Ustawienia</h2>${[['key','Hasła'],['sun','Wyświetlacz']].map(([k,n])=>`<button data-go="${k}">${I[k]}${n}</button>`).join('')}</nav><main><h2>Ustawienia</h2>
+ S.innerHTML=bg(d.wall)+`<div class="set"><nav><h2><button id="x" aria-label="Wróć">‹</button> Ustawienia</h2>${[['key','Hasła'],['sun','Wyświetlacz'],['act','Aktywność']].map(([k,n])=>`<button data-go="${k}">${I[k]}${n}</button>`).join('')}</nav><main><h2>Ustawienia</h2>
 ${card('key','key','Hasła','Hasła i konta / Bezpieczeństwo','','<button id="pw">Zmień hasło ekranu</button><button id="nm">Zmień imiona</button><button id="r">Zainstaluj od nowa</button>')}
-${card('sun','sun','Wyświetlacz','Jasność i wygląd','',`<input type="range" id="br" min="40" max="100" value="${d.bright||100}" aria-label="Jasność"><button id="th">Tryb: ${d.light?'jasny':'ciemny'}</button>`)}</main></div>`;
+${card('sun','sun','Wyświetlacz','Jasność i wygląd','',`<input type="range" id="br" min="40" max="100" value="${d.bright||100}" aria-label="Jasność"><button id="th">Tryb: ${d.light?'jasny':'ciemny'}</button>`)}
+${card('act','act','Aktywność','Co robili użytkownicy','',activity())}</main></div>`;
  look();
  $('x').onclick=home;
  const nav=[...S.querySelectorAll('[data-go]')];
@@ -248,20 +269,25 @@ function dialog(title,body,done){
 const iso=x=>`${x.getFullYear()}-${String(x.getMonth()+1).padStart(2,'0')}-${String(x.getDate()).padStart(2,'0')}`;
 const shift_=(k,n)=>{const x=new Date(k+'T12:00');x.setDate(x.getDate()+n);return iso(x)};
 let day=iso(new Date);
+function log_(i,what){d.log=[{i,what,at:Date.now()},...(d.log||[])].slice(0,50);save()}
+function activity(){
+ const sum=d.names.map((n,i)=>{const L=(d.tasks||[])[i]||[],last=(d.log||[]).find(x=>x.i===i);return `<p><b>${esc(n)}</b>: zrobione ${L.filter(z=>z.done).length} z ${L.length}${last?', ostatnio '+new Date(last.at).toLocaleString('pl',{dateStyle:'short',timeStyle:'short'}):''}</p>`}).join('');
+ return sum+'<hr>'+((d.log||[]).map(x=>`<p><small>${new Date(x.at).toLocaleString('pl',{dateStyle:'short',timeStyle:'short'})}</small> ${esc(d.names[x.i])}: ${esc(x.what)}</p>`).join('')||'<p>Jeszcze nic się nie działo.</p>');
+}
 function list_(i){d.tasks=d.tasks||[[],[],[],[]];d.tasks[i].forEach(z=>z.day=z.day||iso(new Date));return d.tasks[i]}
 function tasks(i,edit=false,at=null){
  const L=list_(i);
  const inp=v=>`<div class="task"><input inputmode="none" type="text" id="t" maxlength="80" placeholder="Wpisz zadanie" aria-label="Zadanie" value="${esc(v)}"></div>`;
- S.innerHTML=bg(d.wall)+`<div class="sheet"><div class="top"><button id="x" aria-label="Wróć">‹</button><span>${esc(d.names[i])}</span><label class="doc">Word<input type="file" id="wf" accept=".docx" hidden></label><button id="add" aria-label="Dodaj zadanie">+</button><button id="pen" aria-label="Edytuj listę" aria-pressed="${edit}">✎</button></div><div class="days"><button data-k="${shift_(day,-7)}" aria-label="Poprzedni tydzień">‹</button>${[-3,-2,-1,0,1,2,3].map(n=>{const k=shift_(day,n);return `<button data-k="${k}" class="${n?'':'on'}">${new Date(k+'T12:00').toLocaleDateString('pl',{weekday:'short',day:'numeric',month:'numeric'})}</button>`}).join('')}<button data-k="${shift_(day,7)}" aria-label="Następny tydzień">›</button><input type="date" id="dt" aria-label="Wybierz datę" value="${day}"></div><div class="list">${at===-1?inp(''):''}${L.map((z,n)=>z.day!==day?'':at===n?inp(z.t):`<div class="task"><input type="checkbox" data-c="${n}" aria-label="Zrobione" ${z.done?'checked':''}><span data-n="${n}">${esc(z.t)}</span>${edit?`<button data-u="${n}" aria-label="Usuń">×</button>`:''}</div>`).join('')}${!L.some(z=>z.day===day)&&at===null?'<p>Brak zadań na ten dzień. Dotknij + żeby dodać pierwsze.</p>':''}</div></div>`;
+ S.innerHTML=bg(d.wall)+`<div class="sheet"><div class="top"><button id="x" aria-label="Wróć">‹</button><span>${esc(d.names[i])}</span><button id="add" aria-label="Dodaj zadanie">+</button><button id="pen" aria-label="Edytuj listę" aria-pressed="${edit}">✎</button></div><div class="days"><button data-k="${shift_(day,-7)}" aria-label="Poprzedni tydzień">‹</button>${[-3,-2,-1,0,1,2,3].map(n=>{const k=shift_(day,n);return `<button data-k="${k}" class="${n?'':'on'}">${new Date(k+'T12:00').toLocaleDateString('pl',{weekday:'short',day:'numeric',month:'numeric'})}</button>`}).join('')}<button data-k="${shift_(day,7)}" aria-label="Następny tydzień">›</button><input type="date" id="dt" aria-label="Wybierz datę" value="${day}"></div><div class="list">${at===-1?inp(''):''}${L.map((z,n)=>z.day!==day?'':at===n?inp(z.t):`<div class="task"><input type="checkbox" data-c="${n}" aria-label="Zrobione" ${z.done?'checked':''}><span data-n="${n}">${esc(z.t)}</span>${z.file?`<button data-f="${n}" aria-label="Otwórz dokument">📄</button>`:''}${edit?`<button data-u="${n}" aria-label="Usuń">×</button>`:''}</div>`).join('')}${!L.some(z=>z.day===day)&&at===null?'<p>Brak zadań na ten dzień. Dotknij + żeby dodać pierwsze.</p>':''}</div></div>`;
  S.querySelectorAll('.days [data-k]').forEach(b=>b.onclick=()=>{day=b.dataset.k;tasks(i,edit)});
  $('dt').onchange=e=>{if(e.target.value){day=e.target.value;tasks(i,edit)}};
  $('x').onclick=home;
- $('wf').onchange=e=>{if(e.target.files[0])word(e.target.files[0],i,day,()=>tasks(i))};
  $('add').onclick=()=>{tasks(i,edit,-1);$('t').focus()};
  $('pen').onclick=()=>tasks(i,!edit);
- if($('t'))$('t').onkeydown=e=>{if(e.key!=='Enter')return;const v=$('t').value.trim();if(v){if(at<0)L.unshift({t:v,done:false,day});else L[at].t=v;save()}tasks(i,edit)};
- S.querySelectorAll('[data-c]').forEach(c=>c.onchange=()=>{L[c.dataset.c].done=c.checked;save()});
- S.querySelectorAll('[data-u]').forEach(x=>x.onclick=()=>{L.splice(+x.dataset.u,1);save();tasks(i,edit)});
+ if($('t'))$('t').onkeydown=e=>{if(e.key!=='Enter')return;const v=$('t').value.trim();if(v){if(at<0)L.unshift({t:v,done:false,day});else L[at].t=v;log_(i,(at<0?'dodano: ':'zmieniono: ')+v)}tasks(i,edit)};
+ S.querySelectorAll('[data-f]').forEach(x=>x.onclick=()=>{const f=files.find(f=>fid(f)===L[x.dataset.f].file);if(f)view(f,()=>tasks(i,edit));else x.textContent='brak pliku'});
+ S.querySelectorAll('[data-c]').forEach(c=>c.onchange=()=>{L[c.dataset.c].done=c.checked;log_(i,(c.checked?'zrobione: ':'odznaczone: ')+L[c.dataset.c].t)});
+ S.querySelectorAll('[data-u]').forEach(x=>x.onclick=()=>{log_(i,'usunięto: '+L.splice(+x.dataset.u,1)[0].t);tasks(i,edit)});
  if(edit)S.querySelectorAll('[data-n]').forEach(x=>x.onclick=()=>{tasks(i,edit,+x.dataset.n);$('t').focus()});
 }
 const tab=$('tab'),kb=document.createElement('div');kb.id='kb';tab.appendChild(kb);

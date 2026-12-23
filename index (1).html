@@ -1,0 +1,288 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<title>Mój system (iPad)</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Mój system">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="claude:search" content="Własny ekran startowy na iPada: instalacja z czterema imionami i hasłem, ekran główny z zegarem, tapetami, ustawieniami, przesyłaniem plików i galerią, w której zdjęcie można ustawić jako tapetę. Nocna pustynia z księżycem. Każda osoba ma listę zadań, a na ekranie pojawia się klawiatura.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{box-sizing:border-box;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}
+*{box-sizing:inherit;margin:0}
+html,body{height:100%}
+body{background:#0d0c14;display:grid;place-items:center;font-family:system-ui,sans-serif;color:#fff}
+#tab{width:min(98vw,142vh);aspect-ratio:3/2;border:1.2vmin solid #000;border-radius:2.5vmin;outline:2px solid #555;container-type:size;position:relative;overflow:hidden}
+#scr{position:absolute;inset:0;font-size:2cqw}
+svg.bg{position:absolute;inset:0;width:100%;height:100%}
+.g{background:#ffffff24;border:1px solid #ffffff55;border-radius:1.2em;backdrop-filter:blur(10px)}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid #ffd98a}
+#left,#right{position:absolute;top:4%;bottom:4%;display:flex;flex-direction:column;gap:1em}
+#left{left:2.5%;width:24%;display:grid;grid-template-columns:1fr 1fr;align-content:start}
+#clock{grid-column:1/-1}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:.6em}
+.grid img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:.6em;display:block}
+li{margin-left:1.2em;overflow-wrap:anywhere}
+#right{right:2.5%;width:15%;justify-content:space-between}
+#left .g{padding:1em;text-align:center}
+#clock{text-align:left!important}
+#clock b{font-size:2.4em;font-weight:400;display:block}
+#right button{flex:1;overflow:hidden;font-size:1.1em}
+.ic{display:block;width:3em;height:3em;margin:0 auto .5em;border-radius:.7em}
+.win{position:absolute;inset:0;display:grid;place-items:center;background:#0d0c1488}
+.box{width:56%;max-height:94%;overflow:auto;padding:1.5em;display:flex;flex-direction:column;gap:.7em;background:#2b2545ee}
+input{width:100%;padding:.55em .8em;border-radius:.6em;border:1px solid #ffffff55;background:#0d0c14}
+.btn{padding:.6em 1em;border:0;border-radius:.6em;background:#ffd98a;color:#241c3b}
+.sec{background:#ffffff22;color:#fff}
+.err{color:#ffb4a8;min-height:1.3em}
+.row{display:flex;gap:.6em;justify-content:flex-end;flex-wrap:wrap}
+progress{width:100%;accent-color:#ffd98a}
+#tab{overflow:clip!important}
+#kb{display:none;position:absolute;left:0;right:0;bottom:0;height:46%;padding:.5%;flex-direction:column;gap:.3em;background:#17142a;font-size:2cqw;z-index:2}
+#kb div{display:flex;flex:1;gap:.3em;justify-content:center}
+#kb button{flex:1;border:0;border-radius:.4em;background:#ffffff26}
+.typing #kb{display:flex}
+.typing .win{bottom:46%}
+.typing .box{max-height:50cqh}
+.box>*{flex-shrink:0}
+.sheet{position:absolute;inset:0;display:flex;flex-direction:column;padding:1.5% 2.5%;background:#0d0c1455;font-size:2.2cqw}
+.typing .sheet{bottom:46%}
+.top{display:flex;gap:.5em}
+.top span{flex:1}
+.top button,.task button{background:none;border:0;font-size:1.6em;min-width:1.8em;border-radius:.3em}
+.top [aria-pressed=true]{background:#ffffff33}
+.list{flex:1;overflow:auto}
+.task{display:flex;gap:1em;align-items:center;min-height:2.7em;border-bottom:1px solid #ffffff33}
+.task span{flex:1;min-width:0;overflow-wrap:anywhere}
+.task input[type=checkbox]{width:1.2em;height:1.2em;flex:none;accent-color:#b9b4c8}
+:checked+span{text-decoration:line-through;opacity:.55}
+.set{position:absolute;inset:0;display:flex;font-size:1.9cqw}
+.typing .set{bottom:46%}
+.set nav{width:33%;padding:2%;background:#ffffff26;backdrop-filter:blur(12px);overflow:auto}
+.set main{flex:1;padding:2%;overflow:auto}
+.set h2{margin-bottom:.6em}
+.set button{background:none;border:0;text-align:left}
+.set nav>button{display:flex;gap:.8em;align-items:center;width:100%;padding:.5em;border-radius:.6em}
+.set nav>.on{background:#ffffff30}
+.si{width:1.9em;height:1.9em;flex:none;border-radius:.45em}
+.card{display:flex;gap:1em;padding:.7em .8em;margin-bottom:.6em;border-radius:.8em;background:#ffffff2e;backdrop-filter:blur(10px)}
+.body{flex:1}
+.head{display:flex;justify-content:space-between;align-items:center;padding-bottom:.4em;border-bottom:1px solid #ffffff40;margin-bottom:.4em}
+.head small{display:block;opacity:.7}
+.body>button{display:block;padding:.25em 0}
+.sw{appearance:none;width:2.8em!important;height:1.6em;padding:0!important;border:0!important;border-radius:1em;background:#777!important;position:relative;cursor:pointer}
+.sw::after{content:"";position:absolute;width:1.3em;height:1.3em;top:.15em;left:.15em;border-radius:50%;background:#fff}
+.sw:checked{background:#2f86e8!important}
+.sw:checked::after{left:1.35em}
+#br{padding:0;border:0;background:none;accent-color:#fff}
+.light :is(.set nav,.card,.box,.g,.sheet){background:#ffffffd0;color:#1c1830}
+.light input:not([type=range],.sw){background:#fff;color:#1c1830}
+.light .sec{background:#0002;color:#1c1830}
+.top span{font-size:1.4em;align-self:center;padding-left:.5em}
+.days{display:flex;gap:.3em;align-items:center;padding:.4em 0}
+.days button{flex:1;border:0;border-radius:.5em;background:#ffffff1f;padding:.4em 0}
+.days .on{background:#ffd98a;color:#241c3b}
+.days input{width:auto;font-size:.8em}
+.lines button{display:block;width:100%;text-align:left;padding:.4em .6em;border:0;border-bottom:1px solid #ffffff33;background:none}
+.lines .on{background:#2f86e8;color:#fff}
+#kb button{flex:0 0 calc((100% - 3em)/11);min-width:0;padding:0}
+#kb button[data-k]{flex:1}
+#kb button[data-k=space]{flex:4!important}
+#tab{width:100%;height:100%;aspect-ratio:auto;border:0;border-radius:0;outline:0}
+.doc{align-self:center;padding:.4em .8em;border-radius:.5em;background:#ffffff26;cursor:pointer}
+</style>
+</head>
+<body>
+<div id="tab"><div id="scr"></div></div>
+<script>
+const KEY='mojsystem', MASTER='Wydma-Ksiezyc-7249', S=document.getElementById('scr');
+const T=[['#141a3c','#5a2a7a','#8a6a9a','#33285a'],['#06283a','#0f6a68','#5f9a8a','#123c48'],['#3a1430','#c0503f','#d99066','#5a2a40']];
+let d=null; try{d=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(d))}catch(e){}};
+const esc=s=>s.replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
+const bg=i=>{if(d&&d.photo)return `<img class="bg" src="${d.photo}" alt="" style="object-fit:cover">`;const c=T[i]||T[0];return `<svg class="bg" viewBox="0 0 900 600" preserveAspectRatio="none"><defs><linearGradient id="s" x2="0" y2="1"><stop stop-color="${c[0]}"/><stop offset=".7" stop-color="${c[1]}"/></linearGradient></defs><rect width="900" height="600" fill="url(#s)"/><g fill="#fff"><circle cx="250" cy="90" r="3"/><circle cx="420" cy="180" r="2"/><circle cx="610" cy="70" r="2"/><circle cx="330" cy="250" r="1.5"/><circle cx="700" cy="230" r="3"/></g><circle cx="580" cy="370" r="75" fill="#ffd98a"/><circle cx="615" cy="355" r="65" fill="${c[1]}" opacity=".65"/><path d="M0 450Q170 330 300 380T620 420T900 380V600H0Z" fill="${c[2]}"/><path d="M0 520Q250 400 450 490T900 470V600H0Z" fill="${c[3]}"/></svg>`};
+const $=id=>document.getElementById(id);
+function win(html,wall=d?d.wall:0){S.innerHTML=bg(wall)+`<div class="win"><div class="g box">${html}</div></div>`}
+
+function start(){
+ win(`<h2>Witaj!</h2><p>Zainstalujmy Twój system. Ustawisz imiona i hasło.</p><div class="row"><button class="btn" id="ok">Zainstaluj</button></div>`);
+ $('ok').onclick=()=>names({names:['','','',''],pass:'',wall:0});
+}
+const fields=n=>n.map((v,i)=>`<input inputmode="none" class="n" maxlength="14" placeholder="Imię ${i+1}" aria-label="Imię ${i+1}" value="${esc(v)}">`).join('');
+const read=()=>[...S.querySelectorAll('.n')].map(x=>x.value.trim());
+function names(t){
+ win(`<h2>Dodaj 4 imiona</h2>${fields(t.names)}<p class="err" id="e"></p><div class="row"><button class="btn" id="ok">Dalej</button></div>`);
+ $('ok').onclick=()=>{t.names=read(); if(t.names.some(x=>!x)) $('e').textContent='Wpisz wszystkie 4 imiona.'; else password(t)};
+}
+function password(t){
+ win(`<h2>Hasło do ustawień</h2><input inputmode="none" type="password" id="a" placeholder="Hasło (min. 4 znaki)"><input inputmode="none" type="password" id="b" placeholder="Powtórz hasło"><p class="err" id="e"></p><div class="row"><button class="btn sec" id="back">Wstecz</button><button class="btn" id="ok">Zainstaluj</button></div>`);
+ $('back').onclick=()=>names(t);
+ $('ok').onclick=()=>{const a=$('a').value;
+  if(a.length<4) $('e').textContent='Hasło musi mieć co najmniej 4 znaki.';
+  else if(a!==$('b').value) $('e').textContent='Hasła nie są takie same.';
+  else{t.pass=a;install(t)}};
+}
+function install(t){
+ win(`<h2>Instalowanie…</h2><progress id="p" max="100" value="0"></progress>`);
+ let v=0;const h=setInterval(()=>{$('p').value=v+=4;if(v>=100){clearInterval(h);d=t;save();home()}},120);
+}
+function home(){
+ look();
+ S.innerHTML=bg(d.wall)+`<div id="left"><div class="g" id="clock"></div>
+<button class="g" id="set"><svg class="ic" viewBox="0 0 48 48" style="background:#8d8f99"><circle cx="24" cy="24" r="13" fill="none" stroke="#fff" stroke-width="7" stroke-dasharray="6 4.2"/><circle cx="24" cy="24" r="8" fill="none" stroke="#fff" stroke-width="4"/></svg>Ustawienia</button>
+<button class="g" id="up"><svg class="ic" viewBox="0 0 48 48" style="background:#2f9e7a"><path d="M24 34V13M15 22L24 13L33 22M13 39H35" fill="none" stroke="#fff" stroke-width="4"/></svg>Prześlij</button>
+<button class="g" id="gal"><svg class="ic" viewBox="0 0 48 48" style="background:#d0668a"><path d="M9 9H22V22H9ZM26 9H39V22H26ZM9 26H22V39H9ZM26 26H39V39H26Z" fill="#fff"/></svg>Galeria</button>
+<button class="g" id="web"><svg class="ic" viewBox="0 0 48 48" style="background:#3b7de0" fill="none" stroke="#fff" stroke-width="3"><circle cx="24" cy="24" r="15"/><ellipse cx="24" cy="24" rx="7" ry="15"/><path d="M9 24H39"/></svg>Przeglądarka</button></div>
+<div id="right">${d.names.map(n=>`<button class="g">${esc(n)}</button>`).join('')}</div>`;
+ [...$('right').children].forEach((b,i)=>b.onclick=()=>{day=iso(new Date);tasks(i)});
+ $('set').onclick=lock;$('web').onclick=browser;$('up').onclick=upload;$('gal').onclick=()=>gallery(true);tick();
+}
+function tick(){const c=$('clock');if(!c)return;const n=new Date;c.innerHTML=`<b>${n.toLocaleTimeString('pl',{hour:'2-digit',minute:'2-digit'})}</b>${n.toLocaleDateString('pl',{weekday:'short',day:'numeric',month:'short'})}`}
+setInterval(tick,1000);
+let files=[];
+const db=new Promise(ok=>{try{const q=indexedDB.open(KEY,1);q.onupgradeneeded=()=>q.result.createObjectStore('f',{autoIncrement:true});q.onsuccess=()=>ok(q.result);q.onerror=()=>ok(null)}catch(e){ok(null)}});
+db.then(b=>{if(b)b.transaction('f').objectStore('f').getAll().onsuccess=e=>files=e.target.result.concat(files)});
+function browser(){
+ win(`<h2>Przeglądarka</h2><input inputmode="none" type="text" id="u" placeholder="Adres strony lub czego szukasz" aria-label="Adres lub szukane hasło"><p>Strona otworzy się w nowej karcie.</p><div class="row"><button class="btn sec" id="x">Zamknij</button><a class="btn" id="go" target="_blank" rel="noopener" style="text-decoration:none">Otwórz</a></div>`);
+ const u=$('u'),go=$('go'),set=()=>{const q=u.value.trim();if(!q)go.removeAttribute('href');else go.href=/^https?:\/\//i.test(q)?q:/^[^\s]+\.[a-z]{2,}(\/\S*)?$/i.test(q)?'https://'+q:'https://www.google.com/search?q='+encodeURIComponent(q)};
+ u.addEventListener('input',set);u.onkeydown=e=>{set();if(e.key==='Enter')go.click()};go.onpointerdown=set;$('x').onclick=home;
+}
+function upload(){
+ win(`<h2>Prześlij</h2><p>Wybierz zdjęcia lub pliki z iPada.</p><input type="file" id="f" multiple><p id="e" aria-live="polite"></p><div class="row"><button class="btn" id="x">Zamknij</button></div>`);
+ $('x').onclick=home;
+ $('f').onchange=async e=>{const list=[...e.target.files],b=await db;files.push(...list);let kept=!!b;
+  if(b)try{const t=b.transaction('f','readwrite');list.forEach(f=>t.objectStore('f').add(f));t.onabort=()=>{if($('e'))$('e').textContent='Brak miejsca: pliki znikną po odświeżeniu.'}}catch(x){kept=false}
+  if($('e'))$('e').textContent=`Dodano do galerii: ${list.length}`+(kept?'':' (znikną po odświeżeniu)')};
+}
+function gallery(photos){
+ const list=files.filter(f=>f.type.startsWith('image/')===photos);
+ win(`<h2>Galeria</h2><div class="row" style="justify-content:flex-start"><button class="btn ${photos?'':'sec'}" id="p">Zdjęcia</button><button class="btn ${photos?'sec':''}" id="q">Pliki</button></div>${!list.length?'<p>Pusto. Dodaj coś przez „Prześlij”.</p>':photos?`<div class="grid">${list.map(f=>`<img src="${URL.createObjectURL(f)}" alt="${esc(f.name)}">`).join('')}</div>`:`<ul>${list.map(f=>`<li>${esc(f.name)} (${Math.ceil(f.size/1024)} KB)</li>`).join('')}</ul>`}<div class="row"><button class="btn sec" id="x">Zamknij</button></div>`);
+ S.querySelectorAll('.grid img').forEach((m,i)=>{m.style.cursor='pointer';m.tabIndex=0;m.onclick=()=>photo(list[i]);m.onkeydown=e=>{if(e.key==='Enter')photo(list[i])}});
+ if(photos&&d.photo){$('x').insertAdjacentHTML('beforebegin','<button class="btn sec" id="def">Przywróć domyślną tapetę</button>');$('def').onclick=()=>{delete d.photo;save();home()}}
+ if(!photos)S.querySelectorAll('li').forEach((m,n)=>{if(!/\.docx$/i.test(list[n].name))return;m.innerHTML=`<button class="btn sec">${esc(list[n].name)} – wybierz zadania</button>`;m.firstChild.onclick=()=>word(list[n])});
+ $('p').onclick=()=>gallery(true);$('q').onclick=()=>gallery(false);$('x').onclick=home;
+}
+function photo(f){
+ const url=URL.createObjectURL(f);
+ win(`<h2>Zdjęcie</h2><img src="${url}" alt="${esc(f.name)}" style="max-width:100%;max-height:45cqh;object-fit:contain"><p class="err" id="e"></p><div class="row"><button class="btn sec" id="x">Wróć</button><button class="btn" id="ok">Ustaw jako tapetę</button></div>`);
+ $('x').onclick=()=>gallery(true);
+ $('ok').onclick=()=>{const i=new Image;
+  i.onload=()=>{const c=document.createElement('canvas'),k=Math.min(1,1440/Math.max(i.width,i.height));c.width=i.width*k;c.height=i.height*k;c.getContext('2d').drawImage(i,0,0,c.width,c.height);d.photo=c.toDataURL('image/jpeg',.85);save();home()};
+  i.onerror=()=>{$('e').textContent='Nie da się użyć tego zdjęcia. Wybierz JPG lub PNG.'};
+  i.src=url};
+}
+function lock(){
+ win(`<h2>Podaj hasło</h2><input inputmode="none" type="password" id="a" aria-label="Hasło"><p class="err" id="e"></p><div class="row"><button class="btn sec" id="x">Anuluj</button><button class="btn" id="ok">Otwórz</button></div>`);
+ $('x').onclick=home;$('a').focus();
+ $('ok').onclick=()=>{if($('a').value===d.pass)settings();else $('e').textContent='Złe hasło.'};
+ $('a').onkeydown=e=>{if(e.key==='Enter')$('ok').click()};
+}
+async function docx(file){
+ const buf=await file.arrayBuffer(),v=new DataView(buf),txt=(o,n)=>new TextDecoder().decode(new Uint8Array(buf,o,n));
+ let e=buf.byteLength-22;while(e>=0&&v.getUint32(e,true)!==0x06054b50)e--;
+ let o=v.getUint32(e+16,true);
+ for(let c=v.getUint16(e+10,true);c>0;c--){
+  const n=v.getUint16(o+28,true);
+  if(txt(o+46,n)==='word/document.xml'){
+   const h=v.getUint32(o+42,true),start=h+30+v.getUint16(h+26,true)+v.getUint16(h+28,true);
+   let data=new Blob([buf.slice(start,start+v.getUint32(o+20,true))]);
+   if(v.getUint16(o+10,true)===8)data=await new Response(data.stream().pipeThrough(new DecompressionStream('deflate-raw'))).blob();
+   const x=new DOMParser().parseFromString(await data.text(),'application/xml');
+   return [...x.getElementsByTagName('w:p')].map(p=>[...p.getElementsByTagName('*')].map(t=>t.nodeName==='w:t'?t.textContent:t.nodeName==='w:tab'?' ':'').join('').trim()).filter(Boolean);
+  }
+  o+=46+n+v.getUint16(o+30,true)+v.getUint16(o+32,true);
+ }
+ throw 0;
+}
+async function word(file,who=0,when=iso(new Date),back=()=>gallery(false)){
+ let lines;try{lines=await docx(file);if(!lines.length)throw 0}catch(e){win(`<h2>Nie udało się odczytać pliku (tylko .docx)</h2><div class="row"><button class="btn" id="x">Wróć</button></div>`);$('x').onclick=back;return}
+ let a=null,b=null;
+ const draw=()=>{
+  const lo=a===null?-1:Math.min(a,b??a),hi=a===null?-2:Math.max(a,b??a),top=S.querySelector('.box')?.scrollTop||0;
+  win(`<h2>Zaznacz początek i koniec</h2><button class="btn sec" id="all">Zaznacz wszystko</button><div class="lines">${lines.map((l,n)=>`<button data-l="${n}" class="${n>=lo&&n<=hi?'on':''}">${esc(l)}</button>`).join('')}</div><div class="row">${d.names.map((m,n)=>`<button class="btn ${n===who?'':'sec'}" data-w="${n}">${esc(m)}</button>`).join('')}</div><input type="date" id="dt" aria-label="Dzień" value="${when}"><p class="err" id="e"></p><div class="row"><button class="btn sec" id="x">Anuluj</button><button class="btn" id="ok">Dodaj do listy (${b===null?0:hi-lo+1})</button></div>`);
+  S.querySelector('.box').scrollTop=top;
+  S.querySelectorAll('[data-l]').forEach(c=>c.onclick=()=>{const n=+c.dataset.l;if(a===null||b!==null){a=n;b=null}else b=n;draw()});
+  S.querySelectorAll('[data-w]').forEach(c=>c.onclick=()=>{who=+c.dataset.w;draw()});
+  $('all').onclick=()=>{a=0;b=lines.length-1;draw()};
+  $('dt').onchange=e=>{if(e.target.value)when=e.target.value};
+  $('x').onclick=back;
+  $('ok').onclick=()=>{if(b===null){$('e').textContent='Dotknij pierwszej i ostatniej linijki.';return}list_(who).push(...lines.slice(lo,hi+1).map(t=>({t,done:false,day:when})));save();day=when;tasks(who)};
+ };
+ draw();
+}
+const ico=(p,c='#2f86e8')=>`<svg class="si" viewBox="0 0 24 24" style="background:${c}" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round">${p}</svg>`;
+const I={up:ico('<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>','#2f9e7a'),wifi:ico('<path d="M4 9q8-7 16 0M7 13q5-4 10 0M12 18h.01"/>'),bt:ico('<path d="M7 8l10 8-5 4V4l5 4-10 8"/>'),key:ico('<path d="M7 11h10v8H7zM9 11V8a3 3 0 016 0v3"/>','#8d8f99'),sun:ico('<circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M6 6l1 1M17 17l1 1M6 18l1-1M17 7l1-1"/>')};
+function look(){S.style.filter=`brightness(${(d&&d.bright||100)/100})`;S.classList.toggle('light',!!(d&&d.light))}
+const sw=(k,label)=>`<input type="checkbox" role="switch" class="sw" data-s="${k}" aria-label="${label}" ${d[k]!==false?'checked':''}>`;
+function settings(){
+ const card=(id,icon,title,sub,right,body)=>`<section class="card" id="c-${id}">${I[icon]}<div class="body"><div class="head"><div><b>${title}</b><small>${sub}</small></div>${right}</div>${body}</div></section>`;
+ S.innerHTML=bg(d.wall)+`<div class="set"><nav><h2><button id="x" aria-label="Wróć">‹</button> Ustawienia</h2>${[['key','Hasła'],['sun','Wyświetlacz']].map(([k,n])=>`<button data-go="${k}">${I[k]}${n}</button>`).join('')}</nav><main><h2>Ustawienia</h2>
+${card('key','key','Hasła','Hasła i konta / Bezpieczeństwo','','<button id="pw">Zmień hasło ekranu</button><button id="nm">Zmień imiona</button><button id="r">Zainstaluj od nowa</button>')}
+${card('sun','sun','Wyświetlacz','Jasność i wygląd','',`<input type="range" id="br" min="40" max="100" value="${d.bright||100}" aria-label="Jasność"><button id="th">Tryb: ${d.light?'jasny':'ciemny'}</button>`)}</main></div>`;
+ look();
+ $('x').onclick=home;
+ const nav=[...S.querySelectorAll('[data-go]')];
+ const mark=b=>nav.forEach(n=>n.classList.toggle('on',n===b));mark(nav[0]);
+ nav.forEach(b=>b.onclick=()=>{mark(b);$('c-'+b.dataset.go).scrollIntoView({block:'nearest'})});
+ const redraw=()=>{save();const t=S.querySelector('main').scrollTop;settings();S.querySelector('main').scrollTop=t};
+ S.querySelectorAll('[data-s]').forEach(c=>c.onchange=()=>{d[c.dataset.s]=c.checked;redraw()});
+ $('br').oninput=e=>{d.bright=+e.target.value;save();look()};
+ $('th').onclick=()=>{d.light=!d.light;redraw()};
+ $('pw').onclick=()=>dialog('Zmień hasło','<input inputmode="none" type="password" id="a" placeholder="Nowe hasło"><input inputmode="none" type="password" id="b" placeholder="Powtórz hasło">',()=>{const a=$('a').value;if(a.length<4)return'Hasło musi mieć co najmniej 4 znaki.';if(a!==$('b').value)return'Hasła nie są takie same.';d.pass=a});
+ $('nm').onclick=()=>dialog('Zmień imiona',fields(d.names),()=>{const n=read();if(n.some(x=>!x))return'Wpisz wszystkie 4 imiona.';d.names=n});
+ $('r').onclick=()=>{
+  win(`<h2>Zainstaluj od nowa</h2><p>To usunie imiona, zadania, pliki i hasło. Podaj hasło instalacji.</p><input inputmode="none" type="password" id="a" aria-label="Hasło instalacji"><p class="err" id="e"></p><div class="row"><button class="btn sec" id="x">Anuluj</button><button class="btn" id="ok">Usuń i zainstaluj</button></div>`);
+  $('x').onclick=settings;
+  $('ok').onclick=()=>{if($('a').value!==MASTER){$('e').textContent='Złe hasło instalacji.';return}
+   d=null;files=[];db.then(b=>{if(b)b.transaction('f','readwrite').objectStore('f').clear()});try{localStorage.removeItem(KEY)}catch(e){}look();start()};
+ };
+}
+function dialog(title,body,done){
+ win(`<h2>${title}</h2>${body}<p class="err" id="e"></p><div class="row"><button class="btn sec" id="x">Anuluj</button><button class="btn" id="ok">Zapisz</button></div>`);
+ $('x').onclick=settings;
+ $('ok').onclick=()=>{const err=done();if(err)$('e').textContent=err;else{save();settings()}};
+}
+const iso=x=>`${x.getFullYear()}-${String(x.getMonth()+1).padStart(2,'0')}-${String(x.getDate()).padStart(2,'0')}`;
+const shift_=(k,n)=>{const x=new Date(k+'T12:00');x.setDate(x.getDate()+n);return iso(x)};
+let day=iso(new Date);
+function list_(i){d.tasks=d.tasks||[[],[],[],[]];d.tasks[i].forEach(z=>z.day=z.day||iso(new Date));return d.tasks[i]}
+function tasks(i,edit=false,at=null){
+ const L=list_(i);
+ const inp=v=>`<div class="task"><input inputmode="none" type="text" id="t" maxlength="80" placeholder="Wpisz zadanie" aria-label="Zadanie" value="${esc(v)}"></div>`;
+ S.innerHTML=bg(d.wall)+`<div class="sheet"><div class="top"><button id="x" aria-label="Wróć">‹</button><span>${esc(d.names[i])}</span><label class="doc">Word<input type="file" id="wf" accept=".docx" hidden></label><button id="add" aria-label="Dodaj zadanie">+</button><button id="pen" aria-label="Edytuj listę" aria-pressed="${edit}">✎</button></div><div class="days"><button data-k="${shift_(day,-7)}" aria-label="Poprzedni tydzień">‹</button>${[-3,-2,-1,0,1,2,3].map(n=>{const k=shift_(day,n);return `<button data-k="${k}" class="${n?'':'on'}">${new Date(k+'T12:00').toLocaleDateString('pl',{weekday:'short',day:'numeric',month:'numeric'})}</button>`}).join('')}<button data-k="${shift_(day,7)}" aria-label="Następny tydzień">›</button><input type="date" id="dt" aria-label="Wybierz datę" value="${day}"></div><div class="list">${at===-1?inp(''):''}${L.map((z,n)=>z.day!==day?'':at===n?inp(z.t):`<div class="task"><input type="checkbox" data-c="${n}" aria-label="Zrobione" ${z.done?'checked':''}><span data-n="${n}">${esc(z.t)}</span>${edit?`<button data-u="${n}" aria-label="Usuń">×</button>`:''}</div>`).join('')}${!L.some(z=>z.day===day)&&at===null?'<p>Brak zadań na ten dzień. Dotknij + żeby dodać pierwsze.</p>':''}</div></div>`;
+ S.querySelectorAll('.days [data-k]').forEach(b=>b.onclick=()=>{day=b.dataset.k;tasks(i,edit)});
+ $('dt').onchange=e=>{if(e.target.value){day=e.target.value;tasks(i,edit)}};
+ $('x').onclick=home;
+ $('wf').onchange=e=>{if(e.target.files[0])word(e.target.files[0],i,day,()=>tasks(i))};
+ $('add').onclick=()=>{tasks(i,edit,-1);$('t').focus()};
+ $('pen').onclick=()=>tasks(i,!edit);
+ if($('t'))$('t').onkeydown=e=>{if(e.key!=='Enter')return;const v=$('t').value.trim();if(v){if(at<0)L.unshift({t:v,done:false,day});else L[at].t=v;save()}tasks(i,edit)};
+ S.querySelectorAll('[data-c]').forEach(c=>c.onchange=()=>{L[c.dataset.c].done=c.checked;save()});
+ S.querySelectorAll('[data-u]').forEach(x=>x.onclick=()=>{L.splice(+x.dataset.u,1);save();tasks(i,edit)});
+ if(edit)S.querySelectorAll('[data-n]').forEach(x=>x.onclick=()=>{tasks(i,edit,+x.dataset.n);$('t').focus()});
+}
+const tab=$('tab'),kb=document.createElement('div');kb.id='kb';tab.appendChild(kb);
+let shift=false,field=null;
+const typable=el=>el&&el.tagName==='INPUT'&&['text','password'].includes(el.type);
+function keys(){kb.innerHTML=['1234567890','qwertyuiop:','asdfghjkl/','zxcvbnm.,-','ąćęłńóśźż?!'].map(r=>`<div>${[...r].map(c=>`<button>${shift?c.toUpperCase():c}</button>`).join('')}</div>`).join('')+'<div><button data-k="shift">Duże litery</button><button data-k="space" style="flex:4">Spacja</button><button data-k="del">Usuń</button><button data-k="ok">OK</button></div>'}
+function hide(){tab.classList.remove('typing');field=null}
+S.addEventListener('focusin',e=>{if(!typable(e.target))return hide();field=e.target;tab.classList.add('typing');setTimeout(()=>e.target.scrollIntoView({block:'nearest'}))});
+S.addEventListener('focusout',e=>{if(!kb.contains(e.relatedTarget)&&!typable(e.relatedTarget))hide()});
+new MutationObserver(()=>{if(field&&!field.isConnected)hide()}).observe(S,{childList:true});
+kb.onpointerdown=e=>e.preventDefault();
+kb.onclick=e=>{const b=e.target.closest('button');if(!b||!field)return;const k=b.dataset.k;
+ if(k==='shift'){shift=!shift;return keys()}
+ if(k==='ok'){const f=field;if(f.onkeydown)f.onkeydown({key:'Enter'});f.blur();return hide()}
+ let a=field.selectionStart,z=field.selectionEnd;
+ if(k==='del'){if(a===z&&a)a--;field.setRangeText('',a,z,'end')}
+ else if(field.maxLength<0||field.value.length-(z-a)<field.maxLength)field.setRangeText(k==='space'?' ':b.textContent,a,z,'end');
+ field.dispatchEvent(new Event('input'));
+};
+keys();
+d?home():start();
+</script>
+</body>
+</html>
